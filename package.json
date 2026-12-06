@@ -1,0 +1,17 @@
+{
+  "name": "smeg-50s-retro-kit-sa",
+  "version": "1.0.0",
+  "description": "Takealot Store - Smeg 50's Style Complete 5-Piece Kitchen Collection Kit with GhoPay & GreenSend Integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "smeg",
+    "kitchen",
+    "ghopay"
+  ],
+  "author": "",
+  "license": "ISC"
+}
