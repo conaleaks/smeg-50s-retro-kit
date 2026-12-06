@@ -57,7 +57,7 @@ export default async function handler(req, res) {
       badgeText = "&#9888;&#65039; LOW STOCK ALERT: RESERVATION EXPIRING";
       badgeColor = "#fffbeb"; badgeTextColor = "#b45309"; badgeBorder = "#fde68a";
       headline = "Your promotional reservation is about to expire!";
-      bodyText = `Due to extremely high demand during Black November, we can only hold promotional stock for a short period. Your reserved Smeg 50's Retro 5-Piece Kitchen Kit will soon be released back to other shoppers and the price will return to R ${oldPrice}.`;
+      bodyText = `Due to extremely high demand during our Special Merry Christmas Sale, we can only hold promotional stock for a short period. Your reserved Smeg 50's Retro 5-Piece Kitchen Kit will soon be released back to other shoppers and the price will return to R ${oldPrice}.`;
       ctaText = "Secure Your Promotional Price Now &rarr;";
       btnColor = "#b45309";
       checkoutUrl = `${actionBase}/checkout.html?price=${amount}&qty=${qty}&title=${encodeURIComponent(productTitle)}&img=${encodeURIComponent('imagens/smeg_kit_1_pastel_mix.jpg')}`;
