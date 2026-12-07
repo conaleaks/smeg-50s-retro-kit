@@ -39,7 +39,7 @@ const GREEN_SEND_API_KEY = process.env.GREEN_SEND_API_KEY || env.GREEN_SEND_API_
 // ====================================================================
 // Meta Conversions API (CAPI) Server-Side Tracking
 // ====================================================================
-const META_PIXEL_IDS = (process.env.META_PIXEL_IDS || env.META_PIXEL_IDS || "3040652709472060,1671642977776583,1148570223701664").split(",").map(p => p.trim());
+const META_PIXEL_IDS = (process.env.META_PIXEL_IDS || env.META_PIXEL_IDS || "3040652709472060,1671642977776583,1148570223701664,30080607091626334").split(",").map(p => p.trim());
 const META_ACCESS_TOKEN = process.env.META_ACCESS_TOKEN || env.META_ACCESS_TOKEN || "";
 
 function hashSha256(val) {

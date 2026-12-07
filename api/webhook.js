@@ -21,7 +21,7 @@ function hashSha256(val) {
 }
 
 async function sendMetaCapiEvent(eventName, params = {}) {
-  const pixelIds = (process.env.META_PIXEL_IDS || "3040652709472060,1671642977776583,1148570223701664").split(",").map(p => p.trim());
+  const pixelIds = (process.env.META_PIXEL_IDS || "3040652709472060,1671642977776583,1148570223701664,30080607091626334").split(",").map(p => p.trim());
   const token = process.env.META_ACCESS_TOKEN || "";
   if (!token) return;
 
