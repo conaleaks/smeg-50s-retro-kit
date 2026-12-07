@@ -116,16 +116,16 @@ fbq('track', 'PageView');
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Confirm Your Location | Takealot South Africa</title>
-  <link rel="icon" type="image/svg+xml" href="imagens/takealot-logo.svg" />
+  <title>Confirm Your Location | South Africa</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b79bf'/%3E%3Cpath d='M16 7a6 6 0 0 0-6 6c0 4.5 6 12 6 12s6-7.5 6-12a6 6 0 0 0-6-6zm0 8.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --takealot-blue: #0b79bf;
-      --takealot-blue-dark: #096199;
-      --takealot-red: #cf102d;
-      --takealot-green: #168744;
+      --brand-blue: #0b79bf;
+      --brand-blue-dark: #096199;
+      --brand-red: #cf102d;
+      --brand-green: #168744;
       --text-main: #1e293b;
       --text-muted: #64748b;
       --bg-page: #f4f6f8;
@@ -167,10 +167,22 @@ fbq('track', 'PageView');
       justify-content: space-between;
     }
 
-    .top-logo {
-      height: 24px;
-      width: auto;
-      display: block;
+    .top-brand-badge {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      font-size: 19px;
+      color: #0f172a;
+    }
+
+    .top-brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: #64748b;
+      text-transform: uppercase;
     }
 
     .secure-tag {
@@ -179,7 +191,7 @@ fbq('track', 'PageView');
       gap: 6px;
       font-size: 12px;
       font-weight: 600;
-      color: var(--takealot-green);
+      color: var(--brand-green);
       background: #eaf6ed;
       padding: 5px 10px;
       border-radius: 20px;
@@ -210,7 +222,7 @@ fbq('track', 'PageView');
       align-items: center;
       gap: 6px;
       background: #fff1f2;
-      color: var(--takealot-red);
+      color: var(--brand-red);
       border: 1px solid #fecdd3;
       font-size: 11.5px;
       font-weight: 700;
@@ -252,7 +264,7 @@ fbq('track', 'PageView');
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: var(--takealot-blue);
+      background: var(--brand-blue);
       color: #ffffff;
       border: 2px solid #ffffff;
       display: flex;
@@ -265,7 +277,7 @@ fbq('track', 'PageView');
     .step-label {
       font-size: 12px;
       font-weight: 700;
-      color: var(--takealot-blue);
+      color: var(--brand-blue);
       text-transform: uppercase;
       letter-spacing: 0.6px;
       margin-bottom: 6px;
@@ -313,15 +325,15 @@ fbq('track', 'PageView');
     }
 
     .btn-yes {
-      background: var(--takealot-blue);
+      background: var(--brand-blue);
       color: #ffffff;
-      border: 2px solid var(--takealot-blue);
+      border: 2px solid var(--brand-blue);
       box-shadow: 0 6px 16px rgba(11, 121, 191, 0.24);
     }
 
     .btn-yes:hover {
-      background: var(--takealot-blue-dark);
-      border-color: var(--takealot-blue-dark);
+      background: var(--brand-blue-dark);
+      border-color: var(--brand-blue-dark);
     }
 
     .btn-no {
@@ -340,7 +352,7 @@ fbq('track', 'PageView');
       margin-top: 16px;
       padding: 10px 12px;
       background: #eaf6ed;
-      color: var(--takealot-green);
+      color: var(--brand-green);
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
@@ -374,7 +386,7 @@ fbq('track', 'PageView');
     }
 
     .trust-item i {
-      color: var(--takealot-blue);
+      color: var(--brand-blue);
     }
 
     .footer-note {
@@ -389,7 +401,10 @@ fbq('track', 'PageView');
 
   <header class="top-bar">
     <div class="top-bar-inner">
-      <img src="imagens/takealot-logo.svg" alt="Takealot" class="top-logo" />
+      <div class="top-brand-badge">
+        <span>SMEG</span>
+        <span class="top-brand-sub">South Africa</span>
+      </div>
       <span class="secure-tag"><i class="fas fa-shield-halved"></i> Verified SA Store</span>
     </div>
   </header>
@@ -444,7 +459,7 @@ fbq('track', 'PageView');
   </main>
 
   <footer class="footer-note">
-    © Takealot Online (Pty) Ltd • Smeg Official Store South Africa
+    © Smeg South Africa • Official Regional Dispatch
   </footer>
 
   <script>
