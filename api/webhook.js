@@ -21,9 +21,13 @@ function hashSha256(val) {
 }
 
 async function sendMetaCapiEvent(eventName, params = {}) {
-  const pixelIds = (process.env.META_PIXEL_IDS || "3040652709472060,1671642977776583,1148570223701664,30080607091626334").split(",").map(p => p.trim());
+  const pixelIds = (process.env.META_PIXEL_IDS || "3040652709472060,1671642977776583,1148570223701664,30080607091626334,3673781882784548").split(",").map(p => p.trim());
   const token = process.env.META_ACCESS_TOKEN || "";
-  if (!token) return;
+  let pixelTokenMap = {};
+  try {
+    if (process.env.META_PIXEL_TOKENS) pixelTokenMap = JSON.parse(process.env.META_PIXEL_TOKENS);
+  } catch(e) {}
+  if (!token && Object.keys(pixelTokenMap).length === 0) return;
 
   const userData = {
     client_ip_address: params.ip || '127.0.0.1',
@@ -56,8 +60,10 @@ async function sendMetaCapiEvent(eventName, params = {}) {
   };
 
   for (const pid of pixelIds) {
+    const pidToken = pixelTokenMap[pid] || token;
+    if (!pidToken) continue;
     try {
-      await fetch(`https://graph.facebook.com/v19.0/${pid}/events?access_token=${token}`, {
+      await fetch(`https://graph.facebook.com/v19.0/${pid}/events?access_token=${pidToken}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data: [eventPayload] })

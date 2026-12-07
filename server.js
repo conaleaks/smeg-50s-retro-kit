@@ -39,8 +39,13 @@ const GREEN_SEND_API_KEY = process.env.GREEN_SEND_API_KEY || env.GREEN_SEND_API_
 // ====================================================================
 // Meta Conversions API (CAPI) Server-Side Tracking
 // ====================================================================
-const META_PIXEL_IDS = (process.env.META_PIXEL_IDS || env.META_PIXEL_IDS || "3040652709472060,1671642977776583,1148570223701664,30080607091626334").split(",").map(p => p.trim());
+const META_PIXEL_IDS = (process.env.META_PIXEL_IDS || env.META_PIXEL_IDS || "3040652709472060,1671642977776583,1148570223701664,30080607091626334,3673781882784548").split(",").map(p => p.trim());
 const META_ACCESS_TOKEN = process.env.META_ACCESS_TOKEN || env.META_ACCESS_TOKEN || "";
+let META_PIXEL_TOKENS = {};
+try {
+  const rawMap = process.env.META_PIXEL_TOKENS || env.META_PIXEL_TOKENS || "";
+  if (rawMap) META_PIXEL_TOKENS = JSON.parse(rawMap);
+} catch(e) {}
 
 function hashSha256(val) {
   if (!val) return undefined;
@@ -59,7 +64,7 @@ function resolvePublicProductImage(imgPath) {
 
 async function sendMetaCapiEvent(eventName, params = {}) {
   try {
-    if (!META_ACCESS_TOKEN || !META_PIXEL_IDS.length) return;
+    if ((!META_ACCESS_TOKEN && Object.keys(META_PIXEL_TOKENS).length === 0) || !META_PIXEL_IDS.length) return;
 
     const userData = {
       client_ip_address: params.ip || '127.0.0.1',
@@ -94,8 +99,10 @@ async function sendMetaCapiEvent(eventName, params = {}) {
 
     for (const pid of META_PIXEL_IDS) {
       if (!pid) continue;
+      const pidToken = META_PIXEL_TOKENS[pid] || META_ACCESS_TOKEN;
+      if (!pidToken) continue;
       try {
-        const res = await fetch(`https://graph.facebook.com/v19.0/${pid}/events?access_token=${META_ACCESS_TOKEN}`, {
+        const res = await fetch(`https://graph.facebook.com/v19.0/${pid}/events?access_token=${pidToken}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ data: [eventPayload] })
