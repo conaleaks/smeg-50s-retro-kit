@@ -173,6 +173,29 @@ src="https://www.facebook.com/tr?id=1148570223701664&ev=PageView&noscript=1" />
 </noscript>
 <!-- End Meta Pixel Code -->
 
+<!-- Google Analytics / Tag Manager (GTM-MBTBQHVN -> GA4 G-04DBXLJT34 Cross-Domain) -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MBTBQHVN"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('set', 'linker', {
+    domains: ['za-region-verify-sa.vercel.app', 'retro-kitchen-collection-sa.vercel.app', 'smeg-50s-retro-kit-sa.vercel.app'],
+    accept_incoming: true
+  });
+  gtag('js', new Date());
+  try {
+    const pKey = 'ga4_purchase_' + orderId;
+    if (!sessionStorage.getItem(pKey)) {
+      sessionStorage.setItem(pKey, '1');
+      gtag('event', 'purchase', {
+        transaction_id: orderId,
+        currency: 'ZAR',
+        value: Number(purchasePrice) || 1399
+      });
+    }
+  } catch(e) {}
+</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Order Confirmed | Takealot</title>
