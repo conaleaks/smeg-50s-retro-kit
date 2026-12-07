@@ -59,7 +59,9 @@ async function sendMetaCapiEvent(eventName, params = {}) {
     userData.fn = [hashSha256(parts[0])];
     if (parts.length > 1) userData.ln = [hashSha256(parts[parts.length - 1])];
   }
-  if (params.fbclid) userData.fbc = `fb.1.${Date.now()}.${params.fbclid}`;
+  if (params.fbc) userData.fbc = params.fbc;
+  else if (params.fbclid) userData.fbc = `fb.1.${Date.now()}.${params.fbclid}`;
+  if (params.fbp) userData.fbp = params.fbp;
 
   const eventPayload = {
     event_name: eventName,
@@ -81,12 +83,14 @@ async function sendMetaCapiEvent(eventName, params = {}) {
     const pidToken = pixelTokenMap[pid] || token;
     if (!pidToken) continue;
     try {
-      await fetch(`https://graph.facebook.com/v19.0/${pid}/events?access_token=${pidToken}`, {
+      const r = await fetch(`https://graph.facebook.com/v19.0/${pid}/events?access_token=${pidToken}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data: [eventPayload] })
       });
-    } catch(e) {}
+      const rj = await r.json().catch(() => ({}));
+      console.log(`[Meta CAPI InitiateCheckout] Pixel ${pid}:`, r.status, JSON.stringify(rj));
+    } catch(e) { console.error(`[Meta CAPI InitiateCheckout] Pixel ${pid} err:`, e.message); }
   }
 }
 
@@ -125,6 +129,10 @@ export default async function handler(req, res) {
 
     const orderId = payload.metadata?.order_id || `TAK-${Math.floor(100000 + Math.random() * 900000)}`;
     payload.metadata.order_id = orderId;
+    const realClientIp = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    const realClientUa = req.headers['user-agent'] || payload.metadata.client_user_agent || '';
+    if (realClientIp && !payload.metadata.client_ip) payload.metadata.client_ip = realClientIp;
+    if (realClientUa && !payload.metadata.client_user_agent) payload.metadata.client_user_agent = realClientUa;
 
     if (!payload.callback_url || payload.callback_url.startsWith('http://')) {
       payload.callback_url = `${baseUrl}/api/webhook`;
@@ -135,9 +143,9 @@ export default async function handler(req, res) {
       payload.redirect_url = `${baseUrl}${redirectPath}${sep}order=${encodeURIComponent(orderId)}&price=${encodeURIComponent(payload.amount || '')}`;
     }
 
-    sendMetaCapiEvent('InitiateCheckout', {
-      ip: (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(),
-      userAgent: req.headers['user-agent'],
+    await sendMetaCapiEvent('InitiateCheckout', {
+      ip: payload.metadata.client_ip,
+      userAgent: payload.metadata.client_user_agent,
       email: realEmail || payload.customer_email,
       phone: payload.customer_phone,
       name: payload.metadata?.recipient_name,
@@ -146,8 +154,10 @@ export default async function handler(req, res) {
       orderId: orderId,
       eventId: orderId,
       fbclid: payload.metadata?.fbclid,
-      sourceUrl: `${baseUrl}/checkout.html`
-    }).catch(() => {});
+      fbp: payload.metadata?.fbp,
+      fbc: payload.metadata?.fbc,
+      sourceUrl: payload.metadata?.source_url || `${baseUrl}/checkout.html`
+    });
 
     const ghoResponse = await fetch("https://ghopay.app/api/v1/charges", {
       method: "POST",

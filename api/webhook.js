@@ -41,7 +41,9 @@ async function sendMetaCapiEvent(eventName, params = {}) {
     userData.fn = [hashSha256(parts[0])];
     if (parts.length > 1) userData.ln = [hashSha256(parts[parts.length - 1])];
   }
-  if (params.fbclid) userData.fbc = `fb.1.${Date.now()}.${params.fbclid}`;
+  if (params.fbc) userData.fbc = params.fbc;
+  else if (params.fbclid) userData.fbc = `fb.1.${Date.now()}.${params.fbclid}`;
+  if (params.fbp) userData.fbp = params.fbp;
 
   const eventPayload = {
     event_name: eventName,
@@ -63,12 +65,14 @@ async function sendMetaCapiEvent(eventName, params = {}) {
     const pidToken = pixelTokenMap[pid] || token;
     if (!pidToken) continue;
     try {
-      await fetch(`https://graph.facebook.com/v19.0/${pid}/events?access_token=${pidToken}`, {
+      const r = await fetch(`https://graph.facebook.com/v19.0/${pid}/events?access_token=${pidToken}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data: [eventPayload] })
       });
-    } catch(e) {}
+      const rj = await r.json().catch(() => ({}));
+      console.log(`[Meta CAPI Purchase] Pixel ${pid}:`, r.status, JSON.stringify(rj));
+    } catch(e) { console.error(`[Meta CAPI Purchase] Pixel ${pid} err:`, e.message); }
   }
 }
 
@@ -210,8 +214,8 @@ export default async function handler(req, res) {
       }
 
       await sendMetaCapiEvent('Purchase', {
-        ip: (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(),
-        userAgent: req.headers['user-agent'],
+        ip: meta.client_ip || (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(),
+        userAgent: meta.client_user_agent || req.headers['user-agent'],
         email: cEmail,
         phone: meta.customer_phone || evData.customer_phone,
         name: meta.recipient_name,
@@ -220,7 +224,9 @@ export default async function handler(req, res) {
         orderId: orderId,
         eventId: orderId,
         fbclid: meta.fbclid,
-        sourceUrl: `${baseUrl}/obrigado.html`
+        fbp: meta.fbp,
+        fbc: meta.fbc,
+        sourceUrl: meta.source_url || `${baseUrl}/obrigado.html`
       });
     }
 
