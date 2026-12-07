@@ -1250,10 +1250,10 @@ src="https://www.facebook.com/tr?id=1148570223701664&ev=PageView&noscript=1" />
         savedAddress = JSON.parse(localStorage.getItem('takealot_user_address') || '{}');
       } catch(e) {}
 
-      const savedLoc = localStorage.getItem('takealot_delivery_location') || 'Cape Town, Western Cape, 8001';
-      let defaultCity = "Cape Town";
-      let defaultPostal = "8001";
-      let defaultSuburb = "Gardens";
+      const hasSaved = Boolean(savedAddress && savedAddress.name && savedAddress.street && savedAddress.phone);
+      const savedLoc = localStorage.getItem('takealot_delivery_location') || '';
+      let defaultCity = "";
+      let defaultPostal = "";
       let defaultProvince = "Western Cape";
 
       if (savedLoc) {
@@ -1264,25 +1264,25 @@ src="https://www.facebook.com/tr?id=1148570223701664&ev=PageView&noscript=1" />
         if (match) defaultPostal = match[0];
       }
 
-      const nameVal = savedAddress.name || "Sipho Dlamini";
-      const phoneVal = savedAddress.phone || "082 555 1234";
-      const emailVal = savedAddress.email || "customer@takealot.co.za";
-      const streetVal = savedAddress.street || "15 Long Street";
-      const suburbVal = savedAddress.suburb || defaultSuburb;
-      const cityVal = savedAddress.city || defaultCity;
-      const postalVal = savedAddress.postal || defaultPostal;
-      const provinceVal = savedAddress.province || defaultProvince;
+      document.getElementById('cust-name').value = hasSaved ? savedAddress.name : "";
+      document.getElementById('cust-phone').value = hasSaved ? savedAddress.phone : "";
+      document.getElementById('cust-email').value = (hasSaved && savedAddress.email) ? savedAddress.email : "";
+      document.getElementById('cust-address').value = hasSaved ? savedAddress.street : "";
+      document.getElementById('cust-suburb').value = (hasSaved && savedAddress.suburb) ? savedAddress.suburb : "";
+      document.getElementById('cust-city').value = (hasSaved && savedAddress.city) ? savedAddress.city : defaultCity;
+      document.getElementById('cust-postal').value = (hasSaved && savedAddress.postal) ? savedAddress.postal : defaultPostal;
+      document.getElementById('cust-province').value = (hasSaved && savedAddress.province) ? savedAddress.province : defaultProvince;
 
-      document.getElementById('cust-name').value = nameVal;
-      document.getElementById('cust-phone').value = phoneVal;
-      document.getElementById('cust-email').value = emailVal;
-      document.getElementById('cust-address').value = streetVal;
-      document.getElementById('cust-suburb').value = suburbVal;
-      document.getElementById('cust-city').value = cityVal;
-      document.getElementById('cust-postal').value = postalVal;
-      document.getElementById('cust-province').value = provinceVal;
-
-      updateSummaryDisplay();
+      const summaryBox = document.getElementById('address-summary-content');
+      const formBox = document.getElementById('checkout-form');
+      if (hasSaved) {
+        updateSummaryDisplay();
+        if (summaryBox) summaryBox.style.display = 'flex';
+        if (formBox) formBox.style.display = 'none';
+      } else {
+        if (summaryBox) summaryBox.style.display = 'none';
+        if (formBox) formBox.style.display = 'block';
+      }
     }
 
     function updateSummaryDisplay() {
@@ -1440,18 +1440,25 @@ src="https://www.facebook.com/tr?id=1148570223701664&ev=PageView&noscript=1" />
     function submitCheckoutForm() {
       const name = document.getElementById('cust-name');
       const phone = document.getElementById('cust-phone');
+      const email = document.getElementById('cust-email');
       const address = document.getElementById('cust-address');
       const city = document.getElementById('cust-city');
 
-      if (!name.value.trim() || !phone.value.trim() || !address.value.trim() || !city.value.trim()) {
-        const missing = [];
-        if (!name.value.trim()) missing.push('name');
-        if (!phone.value.trim()) missing.push('phone');
-        if (!address.value.trim()) missing.push('address');
-        if (!city.value.trim()) missing.push('city');
+      const missing = [];
+      let firstMissingEl = null;
+      if (!name.value.trim()) { missing.push('name'); firstMissingEl = firstMissingEl || name; }
+      if (!phone.value.trim()) { missing.push('phone'); firstMissingEl = firstMissingEl || phone; }
+      if (!email.value.trim() || !email.value.includes('@')) { missing.push('email'); firstMissingEl = firstMissingEl || email; }
+      if (!address.value.trim()) { missing.push('address'); firstMissingEl = firstMissingEl || address; }
+      if (!city.value.trim()) { missing.push('city'); firstMissingEl = firstMissingEl || city; }
+
+      if (missing.length > 0) {
         if (window.trackFunnel) window.trackFunnel('checkout_validation_error', { missing_fields: missing.join(',') }, 'Checkout_ValidationError');
         toggleAddressEdit(true);
-        showToast("Please review and complete your delivery address");
+        if (firstMissingEl) {
+          firstMissingEl.focus();
+        }
+        showToast("Please complete your delivery & contact details");
         return;
       }
 
